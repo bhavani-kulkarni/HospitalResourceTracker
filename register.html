@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Hospital Registration</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f6fc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .register-container {
+            background: white;
+            padding: 30px;
+            width: 85%;
+            max-width: 380px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #1769aa;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #1769aa;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:disabled {
+            background: #888;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        p {
+            text-align: center;
+        }
+
+        a {
+            color: #1769aa;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="register-container">
+
+    <h2>Hospital Registration</h2>
+
+    <form id="registerForm">
+
+        <input
+            type="text"
+            id="hospitalName"
+            placeholder="Hospital Name"
+            required
+        >
+
+        <input
+            type="email"
+            id="email"
+            placeholder="Email Address"
+            required
+        >
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Password (minimum 6 characters)"
+            minlength="6"
+            required
+        >
+
+        <input
+            type="password"
+            id="confirmPassword"
+            placeholder="Confirm Password"
+            required
+        >
+
+        <button type="submit" id="registerButton">
+            Register
+        </button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <p>
+        Already registered?
+        <a href="login.html">Login here</a>
+    </p>
+
+</div>
+
+<script type="module">
+
+    import { initializeApp }
+    from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+    import {
+        getAuth,
+        createUserWithEmailAndPassword,
+        updateProfile
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCJvENCVVsDIc1NYWTfLzGqbhHxY3qesSw",
+        authDomain: "hospital-management-syst-5913e.firebaseapp.com",
+        projectId: "hospital-management-syst-5913e",
+        storageBucket: "hospital-management-syst-5913e.firebasestorage.app",
+        messagingSenderId: "324571083614",
+        appId: "1:571083614:web:2311cd497b7e06dc6b95cf"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const form = document.getElementById("registerForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("registerButton");
+
+    form.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const hospitalName =
+            document.getElementById("hospitalName").value.trim();
+
+        const email =
+            document.getElementById("email").value.trim();
+
+        const password =
+            document.getElementById("password").value;
+
+        const confirmPassword =
+            document.getElementById("confirmPassword").value;
+
+        if (password !== confirmPassword) {
+            message.style.color = "red";
+            message.textContent = "Passwords do not match!";
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Registering...";
+
+        try {
+
+            const userCredential =
+                await createUserWithEmailAndPassword(
+                    auth,
+                    email,
+                    password
+                );
+
+            await updateProfile(userCredential.user, {
+                displayName: hospitalName
+            });
+
+            message.style.color = "green";
+            message.textContent =
+                "Registration successful!";
+
+            setTimeout(() => {
+                window.location.href = "admin.html";
+            }, 1500);
+
+        } catch (error) {
+
+            message.style.color = "red";
+
+            if (error.code === "auth/email-already-in-use") {
+                message.textContent =
+                    "This email is already registered.";
+            } else if (error.code === "auth/weak-password") {
+                message.textContent =
+                    "Password must contain at least 6 characters.";
+            } else if (error.code === "auth/invalid-email") {
+                message.textContent =
+                    "Please enter a valid email address.";
+            } else {
+                message.textContent = error.message;
+            }
+
+        } finally {
+            button.disabled = false;
+            button.textContent = "Register";
+        }
+
+    });
+
+</script>
+
+</body>
+</html>

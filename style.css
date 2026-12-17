@@ -1,0 +1,293 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f7fa;
+    color: #222;
+    line-height: 1.6;
+}
+
+/* Header */
+
+header {
+    background: #123c69;
+    color: white;
+    padding: 18px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+nav {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+nav a:hover {
+    color: #8ee3f5;
+}
+
+/* Hero Section */
+
+.hero {
+    background: linear-gradient(135deg, #123c69, #247ba0);
+    color: white;
+    text-align: center;
+    padding: 85px 20px;
+}
+
+.hero h1 {
+    font-size: 36px;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    font-size: 17px;
+    max-width: 650px;
+    margin: 0 auto 25px;
+}
+
+/* Buttons */
+
+.btn,
+button {
+    display: inline-block;
+    background: #f4a261;
+    color: #222;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 6px;
+}
+
+.btn:hover,
+button:hover {
+    background: #e98b3c;
+}
+
+/* Search Section */
+
+.search-section {
+    text-align: center;
+    padding: 55px 20px;
+    background: white;
+}
+
+.search-section h2 {
+    margin-bottom: 10px;
+    color: #123c69;
+}
+
+.search-section input {
+    width: 90%;
+    max-width: 400px;
+    padding: 13px;
+    margin: 20px 5px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+#locationResults {
+    max-width: 900px;
+    margin: 25px auto;
+    text-align: left;
+}
+
+/* Resource Cards */
+
+.resources {
+    padding: 55px 20px;
+    text-align: center;
+}
+
+.resources h2 {
+    color: #123c69;
+    margin-bottom: 30px;
+}
+
+.resource-container {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+.resource-card {
+    background: white;
+    width: 280px;
+    padding: 30px 20px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+.resource-card h3 {
+    color: #123c69;
+    margin-bottom: 12px;
+}
+
+.resource-card p {
+    margin-bottom: 20px;
+}
+
+.resource-card a {
+    display: inline-block;
+    background: #123c69;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 5px;
+    text-decoration: none;
+}
+
+.resource-card a:hover {
+    background: #247ba0;
+}
+
+/* Hospital Cards */
+
+.hospital-card {
+    background: white;
+    padding: 20px;
+    margin: 15px 0;
+    border-radius: 8px;
+    border-left: 5px solid #247ba0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.hospital-card h3 {
+    color: #123c69;
+    margin-bottom: 8px;
+}
+
+/* Notice */
+
+.notice {
+    background: #fff3cd;
+    padding: 30px 20px;
+    text-align: center;
+}
+
+.notice h2 {
+    color: #856404;
+    margin-bottom: 10px;
+}
+
+/* About */
+
+#about {
+    padding: 55px 20px;
+    text-align: center;
+    background: white;
+}
+
+#about h2 {
+    color: #123c69;
+    margin-bottom: 15px;
+}
+
+#about p {
+    max-width: 750px;
+    margin: auto;
+}
+
+/* Tables */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background: white;
+}
+
+th,
+td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    text-align: center;
+}
+
+th {
+    background: #123c69;
+    color: white;
+}
+
+tr:nth-child(even) {
+    background: #f2f2f2;
+}
+
+/* Footer */
+
+footer {
+    background: #123c69;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+/* Mobile Design */
+
+@media screen and (max-width: 600px) {
+
+    header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    nav {
+        justify-content: center;
+        gap: 12px;
+    }
+
+    nav a {
+        font-size: 13px;
+    }
+
+    .hero {
+        padding: 60px 15px;
+    }
+
+    .hero h1 {
+        font-size: 27px;
+    }
+
+    .resource-card {
+        width: 100%;
+        max-width: 350px;
+    }
+
+    table {
+        font-size: 12px;
+    }
+
+    th,
+    td {
+        padding: 8px;
+    }
+
+}

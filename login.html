@@ -1,0 +1,213 @@
+<!DOCTYPE html><html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Login</title><style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f2f2f2;
+        margin: 0;
+        padding: 20px;
+    }
+
+    .container {
+        max-width: 400px;
+        margin: 80px auto;
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+    }
+
+    h2 {
+        text-align: center;
+    }
+
+    input {
+        width: 100%;
+        padding: 12px;
+        margin: 12px 0;
+        box-sizing: border-box;
+    }
+
+    button {
+        width: 100%;
+        padding: 13px;
+        background: black;
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    button:disabled {
+        background: gray;
+    }
+
+    #message {
+        text-align: center;
+        margin-top: 15px;
+    }
+
+    .register, .back {
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    .register a {
+        color: #1769aa;
+        text-decoration: none;
+        font-weight: bold;
+    }
+</style>
+
+</head><body><div class="container"><h2>Hospital Login</h2>
+
+<form id="loginForm">
+
+    <input
+        type="email"
+        id="email"
+        placeholder="Enter Email Address"
+        required
+    >
+
+    <input
+        type="password"
+        id="password"
+        placeholder="Enter Password"
+        required
+    >
+
+    <button type="submit" id="loginButton">
+        Login
+    </button>
+
+</form>
+
+<p id="message"></p>
+
+<div class="register">
+    New hospital?
+    <a href="register.html">Register here</a>
+</div>
+
+<div class="back">
+    <a href="index.html">Back to Home</a>
+</div>
+
+</div><script type="module">
+
+import {
+    initializeApp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+    getAuth,
+    signInWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+    getFirestore,
+    doc,
+    getDoc
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+
+const firebaseConfig = {
+    apiKey: "AIzaSyCJvENCVVsDIc1NYWTfLzGqbhHxY3qesSw",
+    authDomain: "hospital-management-syst-5913e.firebaseapp.com",
+    projectId: "hospital-management-syst-5913e",
+    storageBucket: "hospital-management-syst-5913e.firebasestorage.app",
+    messagingSenderId: "324571083614",
+    appId: "1:324571083614:web:2311cd497b7e06dc6b95cf"
+};
+
+
+const app = initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+
+const db = getFirestore(app);
+
+const form = document.getElementById("loginForm");
+
+const message = document.getElementById("message");
+
+const loginButton = document.getElementById("loginButton");
+
+
+form.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    const email = document.getElementById("email").value.trim();
+
+    const password = document.getElementById("password").value;
+
+    try {
+
+        loginButton.disabled = true;
+        loginButton.textContent = "Logging in...";
+
+        message.style.color = "blue";
+        message.textContent = "Please wait...";
+
+        const userCredential = await signInWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
+
+        const user = userCredential.user;
+
+        const adminDoc = await getDoc(
+            doc(db, "admins", user.uid)
+        );
+
+
+      
+        message.style.color = "green";
+        message.textContent = "Login successful!";
+
+        if (
+            adminDoc.exists() &&
+            adminDoc.data().role === "superadmin" &&
+            adminDoc.data().active === true
+        ) {
+
+            window.location.href = "superadmin.html";
+
+        } else {
+
+            window.location.href = "admin.html";
+
+        }
+
+    } catch (error) {
+
+        console.error("Login error:", error);
+
+        message.style.color = "red";
+
+        if (error.code === "auth/invalid-credential") {
+            message.textContent = "Incorrect email or password.";
+        }
+        else if (error.code === "auth/invalid-email") {
+            message.textContent = "Please enter a valid email.";
+        }
+        else if (error.code === "auth/too-many-requests") {
+            message.textContent = "Too many attempts. Try again later.";
+        }
+        else {
+            message.textContent = "Login failed. Please try again.";
+        }
+
+        loginButton.disabled = false;
+        loginButton.textContent = "Login";
+
+    }
+
+});
+
+</script></body>
+</html>

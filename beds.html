@@ -1,0 +1,320 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Bed Availability | Hospital Resource Tracker</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+    .bed-container {
+        max-width: 1100px;
+        margin: 40px auto;
+        padding: 20px;
+    }
+
+    .bed-container h1 {
+        text-align: center;
+        margin-bottom: 10px;
+    }
+
+    .bed-container p {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .search-box {
+        width: 100%;
+        padding: 13px;
+        margin-bottom: 25px;
+        border: 1px solid #888;
+        border-radius: 6px;
+        font-size: 16px;
+        box-sizing: border-box;
+    }
+
+    .table-box {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+    }
+
+    th, td {
+        border: 1px solid #ccc;
+        padding: 12px;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    th {
+        background: #123c69;
+        color: white;
+    }
+
+    .back-button {
+        display: inline-block;
+        margin-top: 25px;
+        padding: 12px 20px;
+        background: #123c69;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+    }
+
+    .verified {
+        background: #d4edda;
+        color: #155724;
+        padding: 6px 10px;
+        border-radius: 15px;
+        font-weight: bold;
+    }
+
+    .pending {
+        background: #fff3cd;
+        color: #856404;
+        padding: 6px 10px;
+        border-radius: 15px;
+        font-weight: bold;
+    }
+
+    .not-verified {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 6px 10px;
+        border-radius: 15px;
+        font-weight: bold;
+    }
+</style>
+
+</head><body><div class="bed-container"><h1>Hospital Bed Availability</h1>
+
+<p>Check the availability of beds in hospitals.</p>
+
+<input
+    type="text"
+    id="searchInput"
+    class="search-box"
+    placeholder="Search hospital name..."
+    oninput="searchHospital()"
+>
+
+<div class="table-box">
+
+    <table id="bedTable">
+
+        <thead>
+            <tr>
+                <th>Hospital Name</th>
+                <th>Total Beds</th>
+                <th>Available Beds</th>
+                <th>General Total</th>
+                <th>General Available</th>
+                <th>ICU Total</th>
+                <th>ICU Available</th>
+                <th>Emergency Total</th>
+                <th>Emergency Available</th>
+                <th>Oxygen Bed Total</th>
+                <th>Oxygen Bed Available</th>
+                <th>Contact Number</th>
+                <th>Verification</th>
+                <th>Last Updated</th>
+            </tr>
+        </thead>
+
+        <tbody id="bedTableBody">
+            <tr>
+                <td colspan="14">Loading hospital data...</td>
+            </tr>
+        </tbody>
+
+    </table>
+
+</div>
+
+<a href="index.html" class="back-button">
+    Back to Home
+</a>
+
+</div><script type="module">
+
+import {
+    initializeApp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+    getFirestore,
+    collection,
+    getDocs
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+
+const firebaseConfig = {
+    apiKey: "AIzaSyCJvENCVVsDIc1NYWTfLzGqbhHxY3qesSw",
+    authDomain: "hospital-management-syst-5913e.firebaseapp.com",
+    projectId: "hospital-management-syst-5913e",
+    storageBucket: "hospital-management-syst-5913e.firebasestorage.app",
+    messagingSenderId: "324571083614",
+    appId: "1:324571083614:web:2311cd497b7e06dc6b95cf"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+
+// Search hospitals
+
+window.searchHospital = function() {
+
+    const filter = document
+        .getElementById("searchInput")
+        .value.toLowerCase();
+
+    const rows = document
+        .getElementById("bedTableBody")
+        .getElementsByTagName("tr");
+
+    for (let i = 0; i < rows.length; i++) {
+
+        const hospitalCell = rows[i].cells[0];
+
+        if (hospitalCell) {
+
+            const name = hospitalCell.textContent.toLowerCase();
+
+            rows[i].style.display =
+                name.includes(filter) ? "" : "none";
+
+        }
+
+    }
+
+};
+
+
+// Load hospital data
+
+async function loadHospitals() {
+
+    const tableBody = document.getElementById("bedTableBody");
+
+    tableBody.innerHTML =
+        "<tr><td colspan='14'>Loading hospital data...</td></tr>";
+
+    try {
+
+        const snapshot = await getDocs(
+            collection(db, "hospitals")
+        );
+
+        tableBody.innerHTML = "";
+
+        if (snapshot.empty) {
+
+            tableBody.innerHTML =
+                "<tr><td colspan='14'>No hospital records found.</td></tr>";
+
+            return;
+
+        }
+
+        snapshot.forEach((hospitalDoc) => {
+
+            const hospital = hospitalDoc.data();
+
+            const row = document.createElement("tr");
+
+            const updatedAt = hospital.updatedAt || "Not available";
+
+            const status = hospital.verificationStatus || "Pending";
+
+            const values = [
+
+                hospital.name || "Not available",
+                hospital.totalBeds ?? 0,
+                hospital.availableBeds ?? 0,
+                hospital.generalTotal ?? 0,
+                hospital.generalAvailable ?? 0,
+                hospital.icuTotal ?? 0,
+                hospital.icuAvailable ?? 0,
+                hospital.emergencyTotal ?? 0,
+                hospital.emergencyAvailable ?? 0,
+                hospital.oxygenBedTotal ?? 0,
+                hospital.oxygenBedAvailable ?? 0,
+                hospital.contactNumber || "Not provided"
+
+            ];
+
+            values.forEach((value) => {
+
+                const cell = document.createElement("td");
+
+                cell.textContent = value;
+
+                row.appendChild(cell);
+
+            });
+
+
+            // Verification badge
+
+            const verificationCell = document.createElement("td");
+
+            const badge = document.createElement("span");
+
+            if (hospital.contactVerified === true) {
+
+                badge.textContent = "Verified";
+                badge.className = "verified";
+
+            } else if (status === "Rejected") {
+
+                badge.textContent = "Not Verified";
+                badge.className = "not-verified";
+
+            } else {
+
+                badge.textContent = "Pending";
+                badge.className = "pending";
+
+            }
+
+            verificationCell.appendChild(badge);
+
+            row.appendChild(verificationCell);
+
+
+            // Last updated
+
+            const dateCell = document.createElement("td");
+
+            dateCell.textContent = updatedAt;
+
+            row.appendChild(dateCell);
+
+            tableBody.appendChild(row);
+
+        });
+
+        window.searchHospital();
+
+    }
+
+    catch (error) {
+
+        console.error("Bed loading error:", error);
+
+        tableBody.innerHTML =
+            `<tr><td colspan="14">
+            Error: ${error.code || "Unknown"} - ${error.message}
+            </td></tr>`;
+
+    }
+
+}
+
+loadHospitals();
+
+</script></body>
+</html>

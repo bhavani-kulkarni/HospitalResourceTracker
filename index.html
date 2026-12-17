@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Hospital Resource Tracker</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">HRT</div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="beds.html">Bed Availability</a>
+            <a href="oxygen.html">Oxygen Tracker</a>
+            <a href="login.html">Hospital Login</a>
+            <a href="#about">About</a>
+        </nav>
+    </header>
+
+
+    <section class="hero">
+
+        <h1>Find Hospital Resources Faster</h1>
+
+        <p>
+            A community-based platform to discover potentially
+            available hospital beds and oxygen cylinders.
+        </p>
+
+        <a href="beds.html" class="btn">
+            Explore Beds
+        </a>
+
+        <a href="oxygen.html" class="btn">
+            Check Oxygen
+        </a>
+
+    </section>
+
+
+    <section class="search-section">
+
+        <h2>Find Hospitals Near You</h2>
+
+        <p>Search using your city or area name.</p>
+
+        <input
+            type="text"
+            id="locationInput"
+            placeholder="Enter city or area"
+        >
+
+        <button onclick="searchByLocation()">
+            Search Hospitals
+        </button>
+
+        <button onclick="findNearbyHospitals()">
+            Find Nearby Hospitals
+        </button>
+
+        <div id="locationResults"></div>
+
+    </section>
+
+
+    <section class="resources">
+
+        <h2>Explore Resources</h2>
+
+        <div class="resource-container">
+
+            <div class="resource-card">
+
+                <h3>Bed Availability</h3>
+
+                <p>
+                    Check potentially available hospital beds.
+                </p>
+
+                <a href="beds.html">
+                    View Beds
+                </a>
+
+            </div>
+
+
+            <div class="resource-card">
+
+                <h3>Oxygen Availability</h3>
+
+                <p>
+                    Find hospitals reporting available oxygen cylinders.
+                </p>
+
+                <a href="oxygen.html">
+                    View Oxygen
+                </a>
+
+            </div>
+
+
+            <div class="resource-card">
+
+                <h3>Hospital Login</h3>
+
+                <p>
+                    Hospitals can log in and update their resources.
+                </p>
+
+                <a href="login.html">
+                    Hospital Login
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="notice">
+
+        <h2>Important Notice</h2>
+
+        <p>
+            Hospital availability information may change frequently.
+            Always contact the hospital directly to confirm availability
+            before visiting.
+        </p>
+
+    </section>
+
+
+    <section id="about">
+
+        <h2>About Hospital Resource Tracker</h2>
+
+        <p>
+            Hospital Resource Tracker is designed to help people
+            discover hospital bed and oxygen availability more easily.
+            Hospitals can update their information through the admin panel.
+        </p>
+
+    </section>
+
+
+    <footer>
+
+        <p>
+            &copy; 2026 Hospital Resource Tracker.
+            All Rights Reserved.
+        </p>
+
+    </footer>
+
+
+    <script type="module" src="script.js"></script>
+
+</body>
+
+</html>

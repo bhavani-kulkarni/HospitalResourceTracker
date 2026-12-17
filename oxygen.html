@@ -1,0 +1,272 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Oxygen Availability | Hospital Resource Tracker</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+    .oxygen-container {
+        max-width: 1000px;
+        margin: 40px auto;
+        padding: 20px;
+    }
+
+    .oxygen-container h1 {
+        text-align: center;
+        margin-bottom: 10px;
+    }
+
+    .oxygen-container p {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .search-box {
+        width: 100%;
+        padding: 13px;
+        margin-bottom: 25px;
+        border: 1px solid #888;
+        border-radius: 6px;
+        font-size: 16px;
+    }
+
+    .table-box {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+    }
+
+    th, td {
+        border: 1px solid #ccc;
+        padding: 14px;
+        text-align: center;
+    }
+
+    th {
+        background: black;
+        color: white;
+    }
+
+    .available {
+        color: green;
+        font-weight: bold;
+    }
+
+    .unavailable {
+        color: red;
+        font-weight: bold;
+    }
+
+    .back-button {
+        display: inline-block;
+        margin-top: 25px;
+        padding: 12px 20px;
+        background: black;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+    }
+</style>
+
+</head><body><div class="oxygen-container">
+
+    <h1>Oxygen Cylinder Availability</h1>
+
+    <p>Check oxygen cylinder availability in hospitals.</p>
+
+    <input
+        type="text"
+        id="searchInput"
+        class="search-box"
+        placeholder="Search hospital name..."
+        oninput="searchHospital()"
+    >
+
+    <div class="table-box">
+
+        <table id="oxygenTable">
+
+            <thead>
+                <tr>
+                    <th>Hospital Name</th>
+                    <th>Total Cylinders</th>
+                    <th>Available Cylinders</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="oxygenTableBody">
+
+                <tr>
+                    <td colspan="4">Loading oxygen data...</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <a href="index.html" class="back-button">
+        Back to Home
+    </a>
+
+</div>
+
+
+<script type="module">
+
+    import {
+        initializeApp
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+    import {
+        getFirestore,
+        collection,
+        getDocs
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCJvENCVVsDIc1NYWTfLzGqbhHxY3qesSw",
+        authDomain: "hospital-management-syst-5913e.firebaseapp.com",
+        projectId: "hospital-management-syst-5913e",
+        storageBucket: "hospital-management-syst-5913e.firebasestorage.app",
+        messagingSenderId: "324571083614",
+        appId: "1:324571083614:web:2311cd497b7e06dc6b95cf"
+    };
+
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+
+    // Search hospitals
+
+    window.searchHospital = function () {
+
+        const filter = document
+            .getElementById("searchInput")
+            .value.toLowerCase();
+
+        const rows = document
+            .getElementById("oxygenTableBody")
+            .getElementsByTagName("tr");
+
+        for (let i = 0; i < rows.length; i++) {
+
+            const hospital = rows[i].cells[0];
+
+            if (hospital) {
+
+                const name = hospital.textContent.toLowerCase();
+
+                rows[i].style.display =
+                    name.includes(filter) ? "" : "none";
+
+            }
+
+        }
+
+    };
+
+
+    // Load oxygen details from Firebase
+
+    async function loadOxygen() {
+
+        const tableBody = document.getElementById("oxygenTableBody");
+
+        try {
+
+            const snapshot = await getDocs(
+                collection(db, "hospitals")
+            );
+
+            tableBody.innerHTML = "";
+
+            if (snapshot.empty) {
+
+                tableBody.innerHTML =
+                    "<tr><td colspan='4'>No hospital records found.</td></tr>";
+
+                return;
+
+            }
+
+
+                snapshot.forEach((hospitalDoc) => {
+
+                const hospital = hospitalDoc.data();
+
+                const row = document.createElement("tr");
+
+                const nameCell = document.createElement("td");
+                const totalCell = document.createElement("td");
+                const availableCell = document.createElement("td");
+                const statusCell = document.createElement("td");
+
+
+                nameCell.textContent =
+                    hospital.name || "Not available";
+
+                totalCell.textContent =
+                    hospital.totalOxygen ?? 0;
+
+                availableCell.textContent =
+                    hospital.availableOxygen ?? 0;
+
+
+                if (Number(hospital.availableOxygen ?? 0) > 0) {
+
+                    statusCell.textContent = "Available";
+
+                    statusCell.className = "available";
+
+                } else {
+
+                    statusCell.textContent = "Unavailable";
+
+                    statusCell.className = "unavailable";
+
+                }
+
+
+                row.append(
+                    nameCell,
+                    totalCell,
+                    availableCell,
+                    statusCell
+                );
+
+                tableBody.appendChild(row);
+
+            });
+
+
+            window.searchHospital();
+
+
+        } catch (error) {
+    console.error("Oxygen loading error:", error);
+
+    tableBody.innerHTML =
+        `<tr><td colspan="4">
+        Error: ${error.code || "Unknown"} - ${error.message}
+        </td></tr>`;
+}
+
+    }
+
+
+    // Start loading
+
+    loadOxygen();
+
+</script>
+
+</body></html>
